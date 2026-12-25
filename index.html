@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Lawn Flight</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #eef2f3; --dim: #a9b6bb; --line: #ffffff26; --panel: #10181cd9; --accent: #ffb454; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: #0c1216; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  #menu { position: fixed; inset: 0 auto 0 0; width: min(430px, 100%); padding: 30px 28px 18px; overflow: auto; background: #0e161af0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 18px; }
+  h1 { font-size: 27px; line-height: 1.15; margin: 0; font-weight: 650; letter-spacing: -.01em; } #menu p { margin: 5px 0 0; color: var(--dim); }
+  fieldset { border: 0; padding: 0; margin: 0; } legend, .lbl { padding: 0; margin-bottom: 7px; font-weight: 600; display: block; }
+  .spawn label { display: block; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; cursor: pointer; } .spawn label:hover { background: #ffffff0d; }
+  .spawn label:has(:checked) { border-color: var(--accent); background: #ffb4541a; } .spawn label:has(:focus-visible) { outline: 2px solid var(--accent); }
+  .spawn input { position: absolute; opacity: 0; } .spawn b { font-weight: 600; } .spawn span { display: block; color: var(--dim); font-size: 13.5px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; } select { width: 100%; padding: 7px 8px; background: #1a252b; border: 1px solid var(--line); border-radius: 5px; } input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  .quick { display: flex; gap: 6px; margin-top: 7px; } .quick button { flex: 1; padding: 4px 0; background: #1a252b; border: 1px solid var(--line); border-radius: 5px; font-size: 13.5px; }
+  .chk { display: flex; gap: 8px; align-items: baseline; margin-bottom: 5px; } .chk input { accent-color: var(--accent); }
+  .go { background: var(--accent); color: #1b1205; border: 0; border-radius: 6px; padding: 12px; font-weight: 650; font-size: 17px; } .go:disabled { opacity: .5; cursor: default; } .row { display: flex; gap: 8px; } .row button { flex: 1; } .plain { background: #1a252b; border: 1px solid var(--line); border-radius: 6px; padding: 9px; }
+  #bar { height: 4px; background: #ffffff1c; border-radius: 2px; overflow: hidden; } #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  #hud { position: fixed; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000c; }
+  #strip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; text-shadow: none; } #strip div { padding: 5px 14px 6px; border-left: 1px solid var(--line); min-width: 82px; text-align: center; } #strip div:first-child { border: 0; }
+  #strip small, #sys small { color: var(--dim); display: block; font-size: 12px; } #strip b { font-size: 20px; font-weight: 600; } #strip em { font-style: normal; font-size: 12px; color: var(--dim); margin-left: 3px; }
+  #sys { position: absolute; left: 14px; bottom: 40px; padding: 9px 13px; width: 178px; text-shadow: none; font-size: 14px; } .gauge { display: grid; grid-template-columns: 62px 1fr 44px; align-items: center; gap: 6px; margin: 2px 0; } .gauge i { height: 5px; background: #ffffff22; border-radius: 3px; position: relative; overflow: hidden; } .gauge i::after { content: ""; position: absolute; inset: 0; width: calc(var(--v, 0) * 100%); background: var(--accent); } .gauge span:last-child { text-align: right; } .gauge span:first-child { color: var(--dim); }
+  #map { position: absolute; right: 14px; bottom: 40px; width: 230px; height: 230px; border-radius: 6px; border: 1px solid var(--line); }
+  #msg { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 600; text-align: center; } #msg.warn { color: #ffcf6b; } #msg.bad { color: #ff8a78; }
+  #tip { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 7px 14px; text-shadow: none; max-width: 520px; text-align: center; } #attr { position: fixed; right: 0; bottom: 0; padding: 3px 8px; max-width: 75%; text-align: right; font-size: 11px; line-height: 1.3; color: #e6ecee; background: #0b1215b8; border-radius: 4px 0 0 0; } #fps { position: absolute; left: 0; bottom: 0; padding: 3px 8px; font-size: 11px; background: #0b1215b8; border-radius: 0 4px 0 0; } #fps:empty { display: none; }
+  #stick { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border: 2px solid var(--accent); border-radius: 50%; }
+  .modal { position: fixed; inset: 0; display: grid; place-items: center; background: #0008; padding: 20px; } .modal > div { padding: 22px 26px; max-width: 760px; max-height: 92vh; overflow: auto; background: #10181cf5; } .modal h2 { margin: 0 0 12px; font-size: 20px; }
+  table { border-collapse: collapse; } td { padding: 3px 18px 3px 0; vertical-align: top; } td:nth-child(odd) { white-space: nowrap; color: var(--accent); } kbd { font: inherit; }
+  #error { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); width: min(620px, 92vw); padding: 14px 18px; background: #5a1512f5; border: 1px solid #ff8a78; border-radius: 6px; z-index: 9; white-space: pre-line; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="strip" class="panel"><div><small>Airspeed</small><b id="h-ias"></b><em>kt</em></div><div><small>Altitude</small><b id="h-alt"></b><em>ft</em></div><div><small>Above ground</small><b id="h-agl"></b><em>ft</em></div><div><small>Heading</small><b id="h-hdg"></b></div><div><small>Climb</small><b id="h-vs"></b><em>ft/min</em></div></div>
+  <div id="msg" role="status"></div>
+  <div id="sys" class="panel"><div class="gauge"><span>Throttle</span><i id="g-thr"></i><span id="t-thr"></span></div><div class="gauge"><span>Flaps</span><i id="g-flap"></i><span id="t-flap"></span></div><div class="gauge"><span>Trim</span><i id="g-trim"></i><span id="t-trim"></span></div><div class="gauge"><span>Engine</span><i id="g-rpm"></i><span id="t-rpm"></span></div><div class="gauge"><span>G load</span><i id="g-g"></i><span id="t-g"></span></div><div id="t-brake"></div><small id="t-wind"></small></div>
+  <canvas id="map" width="460" height="460"></canvas>
+  <div id="tip" class="panel"></div><div id="stick" hidden></div>
+  <div id="fps"></div>
+</div>
+<div id="attr"></div>
+<form id="menu">
+  <div><h1>Fair Lawn Flight</h1><p>A light single over Fair Lawn, Paterson and the Passaic River.</p></div>
+  <fieldset class="spawn"><legend>Start from</legend>
+    <label><input type="radio" name="spawn" value="kteb" checked><b>Teterboro runway</b><span>Engine idling, ready for takeoff</span></label>
+    <label><input type="radio" name="spawn" value="fairlawn"><b>Over Fair Lawn</b><span>1,600 ft, cruising north-west</span></label>
+    <label><input type="radio" name="spawn" value="river"><b>Passaic River run</b><span>Low along the river towards Paterson</span></label>
+    <label><input type="radio" name="spawn" value="falls"><b>Great Falls and Paterson</b><span>Inbound to the falls at 700 ft</span></label>
+  </fieldset>
+  <div><label class="lbl" for="time">Local time <span id="timeText"></span></label><input type="range" id="time" min="0" max="23.9" step="0.1"><div class="quick"><button type="button" data-h="6.3">Dawn</button><button type="button" data-h="12.5">Midday</button><button type="button" data-h="17.7">Sunset</button><button type="button" data-h="21.5">Night</button></div></div>
+  <div class="grid"><div><label class="lbl" for="weather">Weather</label><select id="weather"></select></div><div><label class="lbl" for="quality">Quality</label><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+  <div style="grid-column:1/3"><label class="lbl" for="volume">Sound volume</label><input type="range" id="volume" min="0" max="1" step="0.05"></div></div>
+  <div><label class="chk"><input type="checkbox" id="assist"> Flying aids: automatic rudder and trim, holds bank, stall guard</label><label class="chk"><input type="checkbox" id="labels"> Show place names</label></div>
+  <div id="load"><span id="loadText" class="lbl">Loading map data</span><div id="bar"><i></i></div></div>
+  <button class="go" id="fly" disabled>Fly</button>
+  <div class="row"><button type="button" class="plain" id="resume" hidden>Resume flight</button><button type="button" class="plain" id="helpBtn">Controls</button></div>
+</form>
+<div id="help" class="modal" hidden><div class="panel"><h2>Controls</h2><table>
+  <tr><td>↓ / ↑</td><td>Pull back (nose up) / push (nose down)</td><td>C, or 1 2 3</td><td>Chase, cockpit, flyby camera</td></tr>
+  <tr><td>← / →</td><td>Bank left / right</td><td>Drag mouse</td><td>Look around; wheel zooms</td></tr>
+  <tr><td>A / D</td><td>Rudder and nose wheel</td><td>Y</td><td>Fly with the mouse on / off</td></tr>
+  <tr><td>W / S</td><td>Throttle up / down</td><td>P</td><td>Pause</td></tr>
+  <tr><td>F / V</td><td>Flaps down / up one notch</td><td>R</td><td>Reset to the start point</td></tr>
+  <tr><td>B (hold)</td><td>Wheel brakes</td><td>N</td><td>Place names on / off</td></tr>
+  <tr><td>Space</td><td>Parking brake</td><td>M</td><td>Minimap on / off</td></tr>
+  <tr><td>, / .</td><td>Trim nose down / up</td><td>T / Shift+T</td><td>One hour later / earlier</td></tr>
+  <tr><td>L</td><td>Aircraft lights</td><td>Esc</td><td>Menu; H shows this help</td></tr></table>
+  <p><b>Takeoff:</b> hold W to full throttle, keep straight with A and D, ease ↓ at 55 kt, climb at 75 kt.<br><b>Landing:</b> 65 kt with flaps 30 on final, throttle closed over the threshold, then ease the nose up.<br><b>Gamepad:</b> left stick flies, right stick sideways is rudder, triggers throttle, A brakes, B camera, bumpers flaps, D-pad up and down trim, Start pauses.</p>
+  <button type="button" class="plain" id="helpClose">Close</button></div></div>
+<div id="error" role="alert" hidden></div>
+<noscript>This simulator needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

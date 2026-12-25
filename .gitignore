@@ -1,0 +1,5 @@
+tools/cache/
+tools/venv/
+__pycache__/
+test/fixtures/out/
+node_modules/
