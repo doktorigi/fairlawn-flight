@@ -21,6 +21,12 @@ A browser flight simulator (three.js, no build step) over Fair Lawn, Paterson an
 | `src/main.js` | Loop, input, cameras, HUD, menu |
 | `data/`, `tools/` | Baked map data and the scripts that bake it |
 
+## On foot: `walk.html`
+
+Walk the same town as Krumple, an original horned, moustached grump with a lantern. Streets have moving and parked cars and pedestrians, and a lacrosse game is always on at the Fair Lawn High School field. Open it from the simulator menu. W A S D walks, Shift runs, Space jumps, G grumbles, E waves, drag to look.
+
+`src/krumple.js` is the character, `src/people.js` the people, `src/town.js` streets, traffic and the field, `src/lacrosse.js` the game logic, `src/walk.js` the page. `tools/bake_walk.py` makes `data/walk_roads.json` (OpenStreetMap, ODbL). Tests: `node --test test/lacrosse.test.mjs` and `node test/walk.mjs <folder>`.
+
 **Tests:** `node --test test/sim.test.mjs` checks the flight model and height sampling. `node test/browser.mjs <folder>` drives the real page in Chrome, prints frame times and saves screenshots; it needs `puppeteer-core` (set `PUPPETEER` to a folder that has it in `node_modules`). `python test/fixtures/make.py` makes a synthetic data set for `?data=test/fixtures/out/`.
 
 A missing or damaged data file shows an error naming the file.

@@ -106,6 +106,7 @@ export function patch(mat, { uniforms = {}, vertHead = '', vert = '', fragHead =
         .replace('#include <map_fragment>', `#include <map_fragment>\n${color}`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${shadow ? 'reflectedLight.directDiffuse *= vCs;' : ''}`)
         .replace('#include <tonemapping_fragment>', `${end}
+          if (uLand.w < 0.) { float lq = distance(vW, uLand.xyz); gl_FragColor.rgb -= diffuseColor.rgb * vEx * vec3(1., .66, .34) * uLand.w / (1. + lq * lq * .3); } // negative strength: a lantern that shines all round
           if (uLand.w > .5) { vec3 ll = vW - uLand.xyz; float ld = length(ll); gl_FragColor.rgb += diffuseColor.rgb * vEx * vec3(1., .94, .82) * smoothstep(.955, .992, dot(ll / ld, uLandDir)) * 260. / (ld * ld + 120.); }\ngl_FragColor.rgb = gl_FragColor.rgb * vEx + vHz;\n#include <tonemapping_fragment>`);
     };
     m.customProgramCacheKey = () => key;

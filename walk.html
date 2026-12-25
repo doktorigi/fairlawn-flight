@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krumple Walks Fair Lawn</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #f3efe6; --dim: #b3aebd; --line: #ffffff26; --panel: #1a1729d9; --accent: #e0ab3c; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+  * { box-sizing: border-box; } [hidden] { display: none !important; } html, body { margin: 0; height: 100%; background: #14121f; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; } button, select, input { font: inherit; color: inherit; } button { cursor: pointer; } :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  #menu { position: fixed; inset: 0 auto 0 0; width: min(410px, 100%); padding: 30px 28px 18px; overflow: auto; background: #1a1729f0; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 17px; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0; font-weight: 650; } p { margin: 6px 0 0; color: var(--dim); } label { display: block; font-weight: 600; margin-bottom: 6px; } label.chk { font-weight: 400; margin: 0; }
+  select { width: 100%; padding: 8px; background: #282440; border: 1px solid var(--line); border-radius: 6px; } input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; } .chk input { accent-color: var(--accent); } .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .go { background: var(--accent); color: #1f1503; border: 0; border-radius: 8px; padding: 12px; font-weight: 650; font-size: 17px; } .go:disabled { opacity: .5; cursor: default; }
+  #bar { height: 5px; background: #ffffff1c; border-radius: 3px; overflow: hidden; } #bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; } table { border-collapse: collapse; font-size: 14px; } td { padding: 2px 14px 2px 0; } td:first-child { color: var(--accent); white-space: nowrap; }
+  #hud { position: fixed; inset: 0; pointer-events: none; } #where { position: absolute; top: 14px; left: 14px; padding: 8px 14px; } #where b { display: block; font-size: 18px; } #where span { color: var(--dim); font-size: 13.5px; }
+  #score { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 7px 16px; font-variant-numeric: tabular-nums; } #say { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); padding: 9px 18px; font-size: 17px; max-width: 80vw; text-align: center; }
+  #map { position: absolute; right: 14px; bottom: 40px; width: 210px; height: 210px; border-radius: 50%; border: 2px solid var(--line); } #attr { position: fixed; right: 0; bottom: 0; padding: 3px 8px; max-width: 75%; text-align: right; font-size: 11px; line-height: 1.3; color: #ece8f2; background: #14121fb8; border-radius: 6px 0 0 0; } #fps { position: absolute; left: 0; bottom: 0; padding: 3px 8px; font-size: 11px; background: #14121fb8; border-radius: 0 6px 0 0; }
+  #error { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); width: min(620px, 92vw); padding: 14px 18px; background: #5a1512f5; border: 1px solid #ff8a78; border-radius: 6px; z-index: 9; white-space: pre-line; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden><div id="where" class="panel"><b id="street"></b><span id="info"></span></div><div id="score" class="panel" hidden></div><div id="say" class="panel" role="status" hidden></div><canvas id="map" width="420" height="420"></canvas><div id="fps"></div></div>
+<div id="attr"></div>
+<form id="menu">
+  <div><h1>Krumple Walks Fair Lawn</h1><p>He came down for some peace and quiet. There is a lacrosse game on.</p></div>
+  <div><label for="spawn">Start at</label><select id="spawn"></select></div>
+  <div><label for="time">Local time <span id="timeText"></span></label><input type="range" id="time" min="0" max="23.9" step="0.1"></div>
+  <div class="grid"><div><label for="weather">Weather</label><select id="weather"></select></div><div><label for="quality">Quality</label><select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></div>
+  <div><label for="volume">Sound volume</label><input type="range" id="volume" min="0" max="1" step="0.05"></div>
+  <div id="load"><label id="loadText">Loading Fair Lawn</label><div id="bar"><i></i></div></div>
+  <button class="go" id="go" disabled>Start walking</button>
+  <table><tr><td>W A S D / arrows</td><td>Walk</td></tr><tr><td>Shift</td><td>Run</td></tr><tr><td>Space</td><td>Jump</td></tr><tr><td>Drag mouse, wheel</td><td>Look around, zoom</td></tr><tr><td>G</td><td>Grumble (people nearby will jump)</td></tr><tr><td>E</td><td>Wave, reluctantly</td></tr><tr><td>F</td><td>Face the camera</td></tr><tr><td>M / T</td><td>Map / one hour later</td></tr><tr><td>Esc</td><td>This menu</td></tr></table>
+  <p><a href="index.html" style="color:var(--accent)">Fly over the town instead</a></p>
+</form>
+<div id="error" role="alert" hidden></div>
+<script type="module" src="src/walk.js"></script>
+</body>
+</html>
